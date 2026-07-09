@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carrinho Shein</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🛍️ Meu Carrinho Shein</h1>
+    <p class="subtitulo">CRUD simples para aprender testes de API</p>
+  </header>
+
+  <main>
+    <section class="card formulario">
+      <h2 id="tituloFormulario">Adicionar item</h2>
+      <form id="formItem">
+        <input type="hidden" id="itemId" />
+
+        <label>
+          Nome do produto
+          <input type="text" id="nome" required placeholder="Ex: Blusa cropped" />
+        </label>
+
+        <div class="linha">
+          <label>
+            Preço (R$)
+            <input type="number" id="preco" step="0.01" min="0" required placeholder="0,00" />
+          </label>
+
+          <label>
+            Quantidade
+            <input type="number" id="quantidade" min="1" value="1" required />
+          </label>
+        </div>
+
+        <div class="linha">
+          <label>
+            Tamanho
+            <input type="text" id="tamanho" placeholder="P, M, G, 38..." />
+          </label>
+
+          <label>
+            Cor
+            <input type="text" id="cor" placeholder="Preto, Rosa..." />
+          </label>
+        </div>
+
+        <label>
+          URL da imagem
+          <input type="url" id="imagem" placeholder="https://..." />
+        </label>
+
+        <div class="botoes">
+          <button type="submit" id="btnSalvar">Adicionar ao carrinho</button>
+          <button type="button" id="btnCancelar" class="secundario oculto">Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card lista">
+      <div class="cabecalhoLista">
+        <h2>Itens no carrinho</h2>
+        <button type="button" id="btnLimpar" class="perigo">Esvaziar carrinho</button>
+      </div>
+      <div id="itens" class="itens"></div>
+      <div class="resumo">
+        <strong>Total: <span id="total">R$ 0,00</span></strong>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>API em <code>http://localhost:3000/api/itens</code></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

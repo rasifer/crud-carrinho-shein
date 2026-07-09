@@ -1,0 +1,24 @@
+{
+  "itens": [
+    {
+      "id": "1",
+      "nome": "Vestido Floral Verão",
+      "preco": 79.9,
+      "quantidade": 1,
+      "tamanho": "M",
+      "cor": "Rosa",
+      "imagem": "https://picsum.photos/seed/vestido/200",
+      "criadoEm": "2026-07-01T10:00:00.000Z"
+    },
+    {
+      "id": "2",
+      "nome": "Tênis Chunky Branco",
+      "preco": 149.5,
+      "quantidade": 2,
+      "tamanho": "38",
+      "cor": "Branco",
+      "imagem": "https://picsum.photos/seed/tenis/200",
+      "criadoEm": "2026-07-02T14:30:00.000Z"
+    }
+  ]
+}

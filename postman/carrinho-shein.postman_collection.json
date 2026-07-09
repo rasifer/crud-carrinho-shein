@@ -1,0 +1,430 @@
+{
+  "info": {
+    "name": "Carrinho Shein - API",
+    "description": "Collection para testar o CRUD do carrinho da Shein. Cada pasta cobre uma parte da API. Rode as requisições da pasta 'Fluxo completo' na ordem para exercitar tudo.\n\n**Variáveis necessárias:**\n- `baseUrl`: http://localhost:3000\n- `itemId`: preenchida automaticamente após criar um item\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "itemId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Listagem",
+      "item": [
+        {
+          "name": "GET - Listar todos os itens",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta é um array', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.be.an('array');",
+                  "});",
+                  "pm.test('Cada item tem id, nome, preco e quantidade', () => {",
+                  "  const body = pm.response.json();",
+                  "  body.forEach(item => {",
+                  "    pm.expect(item).to.have.property('id');",
+                  "    pm.expect(item).to.have.property('nome');",
+                  "    pm.expect(item).to.have.property('preco');",
+                  "    pm.expect(item).to.have.property('quantidade');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/itens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens"]
+            }
+          }
+        },
+        {
+          "name": "GET - Buscar item por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Retorna o item correto', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('itemId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/itens/{{itemId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens", "{{itemId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET - Item inexistente (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Retorna mensagem de erro', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('erro');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/itens/id-que-nao-existe",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens", "id-que-nao-existe"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Criação (POST)",
+      "item": [
+        {
+          "name": "POST - Criar item (salva ID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Retorna o item criado com ID', () => {",
+                  "  pm.expect(body).to.have.property('id');",
+                  "  pm.expect(body.nome).to.eql('Blusa Cropped Preta');",
+                  "});",
+                  "pm.collectionVariables.set('itemId', body.id);",
+                  "console.log('itemId salvo:', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Blusa Cropped Preta\",\n  \"preco\": 49.90,\n  \"quantidade\": 2,\n  \"tamanho\": \"P\",\n  \"cor\": \"Preto\",\n  \"imagem\": \"https://picsum.photos/seed/blusa/200\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/itens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens"]
+            }
+          }
+        },
+        {
+          "name": "POST - Item apenas com campos obrigatórios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Campos opcionais viraram null', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.tamanho).to.eql(null);",
+                  "  pm.expect(body.cor).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Meia Simples\",\n  \"preco\": 9.90,\n  \"quantidade\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/itens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Atualização (PUT / PATCH)",
+      "item": [
+        {
+          "name": "PUT - Atualizar item completo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Item foi atualizado', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.nome).to.eql('Blusa Cropped Branca');",
+                  "  pm.expect(body.cor).to.eql('Branco');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Blusa Cropped Branca\",\n  \"preco\": 55.00,\n  \"quantidade\": 3,\n  \"tamanho\": \"M\",\n  \"cor\": \"Branco\",\n  \"imagem\": \"https://picsum.photos/seed/blusa2/200\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/itens/{{itemId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens", "{{itemId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH - Só atualiza a quantidade",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Quantidade foi atualizada, resto ficou igual', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.quantidade).to.eql(10);",
+                  "  pm.expect(body.nome).to.eql('Blusa Cropped Branca');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantidade\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/itens/{{itemId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens", "{{itemId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH - Só atualiza o preço",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preco\": 39.99\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/itens/{{itemId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens", "{{itemId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Remoção (DELETE)",
+      "item": [
+        {
+          "name": "DELETE - Remover item pelo ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensagem de confirmação', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('mensagem');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/itens/{{itemId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens", "{{itemId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE - Esvaziar carrinho inteiro",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/itens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Casos de erro (validação)",
+      "item": [
+        {
+          "name": "POST - Sem campos obrigatórios (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Lista os erros de validação', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.erros).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/itens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens"]
+            }
+          }
+        },
+        {
+          "name": "POST - Preço negativo (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Item Inválido\",\n  \"preco\": -10,\n  \"quantidade\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/itens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens"]
+            }
+          }
+        },
+        {
+          "name": "POST - Quantidade zero (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Item Inválido\",\n  \"preco\": 10,\n  \"quantidade\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/itens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens"]
+            }
+          }
+        },
+        {
+          "name": "PUT - ID inexistente (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Fantasma\",\n  \"preco\": 10,\n  \"quantidade\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/itens/id-fake",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens", "id-fake"]
+            }
+          }
+        },
+        {
+          "name": "DELETE - ID inexistente (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/itens/id-fake",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "itens", "id-fake"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
